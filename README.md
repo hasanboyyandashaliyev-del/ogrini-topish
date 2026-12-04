@@ -1,0 +1,20 @@
+# Face Check
+
+## Local setup
+
+1. Copy `.env.example` to `.env`.
+2. Set `APP_LOGIN`, an `APP_PASSWORD` (at least 8 characters), and a random `SESSION_SECRET` (at least 32 characters).
+3. Run `npm install`, then `npm run dev`.
+4. Open `http://localhost:5173`.
+
+The Node server validates login credentials and signs an HttpOnly, SameSite session cookie. Do not commit `.env`; `.gitignore` excludes it. For a public deployment, use a Node.js host, set the three secrets in its environment, enable HTTPS, and set `COOKIE_SECURE=true` (or `NODE_ENV=production`).
+
+Face profiles and descriptors remain in the browser's local storage; they are not shared between devices or uploaded to this server.
+
+## Deploy to Render
+
+1. Push this project to GitHub without `.env`, then create a new **Blueprint** in Render and connect the repository. Render reads `render.yaml` and creates the Node.js web service.
+2. Set `APP_LOGIN`, `APP_PASSWORD`, and `SESSION_SECRET` when Render prompts for the secret environment variables. Use a strong password for the public deployment and a random secret of at least 32 characters.
+3. Open the public `onrender.com` URL after the first deploy.
+
+The free Render service may spin down after inactivity, so the first visit after a quiet period can take longer while it starts. Upgrade the service plan if it must remain continuously awake.
