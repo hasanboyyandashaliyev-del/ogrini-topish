@@ -3,6 +3,7 @@ import "./style.css";
 const MODEL_URL =
   "https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model";
 const STORAGE_KEY = "consent-face-profiles";
+const SCAN_INTERVAL_MS = 180;
 
 const state = {
   stream: null,
@@ -373,7 +374,7 @@ navigator.mediaDevices?.addEventListener("devicechange", refreshCameraDevices);
 
 function getDetectionOptions() {
   return new faceapi.TinyFaceDetectorOptions({
-    inputSize: 416,
+    inputSize: 320,
     scoreThreshold: 0.55,
   });
 }
@@ -461,36 +462,45 @@ function euclideanDistance(first, second) {
 
 async function runScan() {
   if (!state.scanning || !state.stream) return;
-  const detection = await detectFace();
-  const displaySize = { width: video.videoWidth, height: video.videoHeight };
-  faceapi.matchDimensions(canvas, displaySize);
-  const context = canvas.getContext("2d");
-  context?.clearRect(0, 0, canvas.width, canvas.height);
+  try {
+    const detection = await detectFace();
+    if (!state.scanning || !state.stream) return;
+    const displaySize = { width: video.videoWidth, height: video.videoHeight };
+    faceapi.matchDimensions(canvas, displaySize);
+    const context = canvas.getContext("2d");
+    context?.clearRect(0, 0, canvas.width, canvas.height);
 
-  if (detection) {
-    const resized = faceapi.resizeResults(detection, displaySize);
-    faceapi.draw.drawDetections(canvas, [resized]);
+    if (detection) {
+      const resized = faceapi.resizeResults(detection, displaySize);
+      faceapi.draw.drawDetections(canvas, [resized]);
 
-    let best = null;
-    let bestDistance = Infinity;
-    state.profiles.forEach((profile) => {
-      if (!profile.descriptor) return;
-      const distance = euclideanDistance(detection.descriptor, profile.descriptor);
-      if (distance < bestDistance) {
-        best = profile;
-        bestDistance = distance;
+      let best = null;
+      let bestDistance = Infinity;
+      state.profiles.forEach((profile) => {
+        if (!profile.descriptor) return;
+        const distance = euclideanDistance(detection.descriptor, profile.descriptor);
+        if (distance < bestDistance) {
+          best = profile;
+          bestDistance = distance;
+        }
+      });
+
+      if (best && bestDistance < 0.45) {
+        showResult("Rozilik berilgan shaxs", `${best.name} (${Math.round((1 - bestDistance) * 100)}% moslik)`, "success");
+      } else {
+        showResult("Noma'lum yuz", "Bu yuz lokal ro'yxatda topilmadi.", "error");
       }
-    });
-
-    if (best && bestDistance < 0.45) {
-      showResult("Rozilik berilgan shaxs", `${best.name} (${Math.round((1 - bestDistance) * 100)}% moslik)`, "success");
     } else {
-      showResult("Noma'lum yuz", "Bu yuz lokal ro'yxatda topilmadi.", "error");
+      showResult("Yuz topilmadi", "Kadrga yaqinroq turing.", "neutral");
     }
-  } else {
-    showResult("Yuz topilmadi", "Kadrga yaqinroq turing.", "neutral");
+    window.setTimeout(runScan, SCAN_INTERVAL_MS);
+  } catch (error) {
+    if (!state.scanning || !state.stream) return;
+    console.error("Yuzni tekshirishda xatolik:", error);
+    state.scanning = false;
+    scanButton.innerHTML = "<span>◎</span> Tanishni boshlash";
+    showResult("Skanerda xatolik", "Kamerani va Face AI modellarini tekshirib, qayta urinib ko'ring.", "error");
   }
-  requestAnimationFrame(runScan);
 }
 
 scanButton.addEventListener("click", async () => {

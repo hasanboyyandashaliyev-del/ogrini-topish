@@ -11,7 +11,7 @@ Ogrini topish — rozilik bergan ishtirokchilarni yuz orqali tekshirishga mo'lja
 
 The Node server validates login credentials and signs an HttpOnly, SameSite session cookie. Do not commit `.env`; `.gitignore` excludes it. For a public deployment, use a Node.js host, set the three secrets in its environment, enable HTTPS, and set `COOKIE_SECURE=true` (or `NODE_ENV=production`).
 
-Face profiles and descriptors remain in the browser's local storage; they are not shared between devices or uploaded to this server.
+The Face AI scanner uses Face API in the browser to compare a live camera frame with profiles that were enrolled with consent. Face profiles and descriptors remain in the browser's local storage; frames and profiles are not uploaded to this server. The Face API library and model files are downloaded from jsDelivr.
 
 ## Deploy to Render
 
