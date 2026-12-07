@@ -1,6 +1,8 @@
-# Face Check
+# Ogrini topish
 
-## Local setup
+Ogrini topish — rozilik bergan ishtirokchilarni yuz orqali tekshirishga mo'ljallangan Face Check veb-ilovasi. Ilova yuz profillarini shu qurilma brauzerida saqlaydi.
+
+## Face Check'ni ishga tushirish
 
 1. Copy `.env.example` to `.env`.
 2. Set `APP_LOGIN`, an `APP_PASSWORD` (at least 8 characters), and a random `SESSION_SECRET` (at least 32 characters).
